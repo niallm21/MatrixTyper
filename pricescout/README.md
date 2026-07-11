@@ -35,6 +35,10 @@ Adding a retailer (Walmart, Best Buy, Kroger, …) is one adapter file in `serve
 3. Offers are ranked by **true total cost** = price + shipping.
 4. Results split into *near you* (local offers within your radius, located via ZIP → lat/lng through the keyless Zippopotam.us API, or browser geolocation) and *online & further away*. The best of each is surfaced, with a "you'd save $X" comparison.
 
+## Use it on your phone
+
+PriceScout is an installable PWA. Host it anywhere (a `Dockerfile` is included — Render/Fly/Railway free tiers work; set your provider keys as environment variables there), open the URL in Chrome on Android, and choose **Install app** from the ⋮ menu. It gets a home-screen icon and runs in its own window, and every deployed update reaches the installed app automatically — no APK sideloading.
+
 ## Test
 
 ```sh
