@@ -1,0 +1,17 @@
+# One-tap deployment of PriceScout to Render (free tier).
+# Deploy link: https://render.com/deploy?repo=https://github.com/niallm21/MatrixTyper/tree/claude/price-comparison-location-app-cgzbqm
+services:
+  - type: web
+    name: pricescout
+    runtime: docker
+    plan: free
+    branch: claude/price-comparison-location-app-cgzbqm
+    dockerfilePath: pricescout/Dockerfile
+    dockerContext: pricescout
+    healthCheckPath: /api/status
+    autoDeploy: true
+    envVars:
+      # Optional: without keys the app runs in demo mode. Add a SerpAPI key
+      # (free tier: ~100 searches/month) for live Google Shopping prices.
+      - key: SERPAPI_KEY
+        sync: false
