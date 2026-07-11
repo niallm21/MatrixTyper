@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",
-    "test": "cargo check --manifest-path src-tauri/Cargo.toml && node --check src/editor.js"
+    "test": "cargo check --manifest-path src-tauri/Cargo.toml && node --check src/editor.js",
+    "pricescout": "node pricescout/server/index.js",
+    "pricescout:test": "node pricescout/test.js"
   },
   "keywords": [],
   "author": "Niall",

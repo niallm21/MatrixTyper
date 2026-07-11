@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PriceScout — find the cheapest option near you</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔎</text></svg>" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">PriceScout</span>
+      </div>
+      <span class="tagline">the cheapest option, near you or anywhere</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="search-panel" aria-label="Search">
+      <form id="search-form" autocomplete="off">
+        <div class="field field-query">
+          <label for="query">What are you looking for?</label>
+          <input id="query" name="query" type="text" placeholder="e.g. AirPods Pro 2, DeWalt drill, air fryer…" required />
+        </div>
+        <div class="field field-zip">
+          <label for="zip">ZIP code</label>
+          <div class="zip-row">
+            <input id="zip" name="zip" type="text" inputmode="numeric" pattern="\d{5}" maxlength="5" placeholder="94103" />
+            <button type="button" id="geo-btn" class="icon-btn" title="Use my location" aria-label="Use my location">◎</button>
+          </div>
+        </div>
+        <div class="field field-radius">
+          <label for="radius">Within</label>
+          <select id="radius" name="radius">
+            <option value="10">10 mi</option>
+            <option value="25" selected>25 mi</option>
+            <option value="50">50 mi</option>
+            <option value="100">100 mi</option>
+          </select>
+        </div>
+        <button type="submit" class="search-btn" id="search-btn">Search</button>
+      </form>
+      <p class="hint" id="location-hint"></p>
+    </section>
+
+    <div id="demo-banner" class="demo-banner" hidden>
+      Showing <strong>demo data</strong> — set <code>SERPAPI_KEY</code> or eBay keys on the server to search live prices.
+    </div>
+
+    <section id="results" class="results" hidden>
+      <div class="best-grid">
+        <article class="best-card best-overall" id="card-overall">
+          <p class="best-label">Cheapest overall</p>
+          <div class="best-body"></div>
+        </article>
+        <article class="best-card best-nearby" id="card-nearby">
+          <p class="best-label">Cheapest near you</p>
+          <div class="best-body"></div>
+        </article>
+      </div>
+
+      <div class="list-section">
+        <h2 id="nearby-heading">Near you</h2>
+        <ol class="offer-list" id="nearby-list"></ol>
+      </div>
+
+      <div class="list-section">
+        <h2>Online &amp; further away</h2>
+        <ol class="offer-list" id="elsewhere-list"></ol>
+      </div>
+    </section>
+
+    <section id="skeleton" class="results" hidden aria-hidden="true">
+      <div class="best-grid">
+        <div class="best-card skeleton-card"></div>
+        <div class="best-card skeleton-card"></div>
+      </div>
+      <div class="skeleton-row"></div>
+      <div class="skeleton-row"></div>
+      <div class="skeleton-row"></div>
+    </section>
+
+    <section id="empty-state" class="empty-state">
+      <div class="empty-art" aria-hidden="true">$</div>
+      <h2>Search once, compare everywhere</h2>
+      <p>Type what you want and your ZIP code. PriceScout ranks every offer by <em>true total cost</em> — price plus shipping — and shows the best deal near you and the best deal anywhere.</p>
+    </section>
+
+    <p id="error-box" class="error-box" hidden></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">Prices come from configured providers and can change at any time — always confirm on the seller's page.</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
