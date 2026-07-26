@@ -60,6 +60,9 @@ public class ScanActivity extends Activity {
     private HandlerThread camThread;
     private Handler camHandler;
     private final Handler ui = new Handler(Looper.getMainLooper());
+    private boolean opening;            // an openCamera() call is in flight
+    private boolean permissionAsked;    // dialog currently up - don't re-ask
+    private volatile boolean frameSeen; // preview has produced at least one frame
 
     private int texLeft, texTop;
 
@@ -90,6 +93,18 @@ public class ScanActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         buildUi();
+        textureView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
+            @Override
+            public void onSurfaceTextureAvailable(SurfaceTexture st, int w, int h) {
+                tryOpenCamera();
+            }
+            @Override public void onSurfaceTextureSizeChanged(SurfaceTexture st, int w, int h) {}
+            @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture st) { return true; }
+            @Override
+            public void onSurfaceTextureUpdated(SurfaceTexture st) {
+                frameSeen = true;
+            }
+        });
     }
 
     private int dp(float v) {
@@ -205,6 +220,11 @@ public class ScanActivity extends Activity {
     }
 
     private void capture() {
+        if (!frameSeen || camera == null) {
+            Toast.makeText(this, "Camera isn't running yet - one moment…", Toast.LENGTH_SHORT).show();
+            tryOpenCamera();
+            return;
+        }
         Bitmap bmp = textureView.getBitmap();
         if (bmp == null) {
             Toast.makeText(this, "Camera not ready yet", Toast.LENGTH_SHORT).show();
@@ -329,22 +349,12 @@ public class ScanActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        camThread = new HandlerThread("camera");
-        camThread.start();
-        camHandler = new Handler(camThread.getLooper());
-        if (textureView.isAvailable()) {
-            openCamera();
-        } else {
-            textureView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
-                @Override
-                public void onSurfaceTextureAvailable(SurfaceTexture st, int w, int h) {
-                    openCamera();
-                }
-                @Override public void onSurfaceTextureSizeChanged(SurfaceTexture st, int w, int h) {}
-                @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture st) { return true; }
-                @Override public void onSurfaceTextureUpdated(SurfaceTexture st) {}
-            });
+        if (camThread == null) {
+            camThread = new HandlerThread("camera");
+            camThread.start();
+            camHandler = new Handler(camThread.getLooper());
         }
+        tryOpenCamera();
     }
 
     @Override
@@ -359,14 +369,26 @@ public class ScanActivity extends Activity {
     }
 
     private void closeCamera() {
+        opening = false;
+        frameSeen = false;
         if (session != null) { session.close(); session = null; }
         if (camera != null) { camera.close(); camera = null; }
     }
 
-    private void openCamera() {
-        if (camera != null) return;
+    /**
+     * Single entry point for opening the camera. Callable from onResume, the
+     * surface-available callback and the permission callback in any order;
+     * opens at most once, and only when the surface, the thread and the
+     * permission are all ready.
+     */
+    private void tryOpenCamera() {
+        if (camera != null || opening) return;
+        if (camHandler == null || !textureView.isAvailable()) return;
         if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAMERA);
+            if (!permissionAsked) {
+                permissionAsked = true;
+                requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAMERA);
+            }
             return;
         }
         CameraManager mgr = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
@@ -391,27 +413,37 @@ public class ScanActivity extends Activity {
                 return;
             }
             layoutTexture();
+            opening = true;
             mgr.openCamera(camId, new CameraDevice.StateCallback() {
                 @Override
                 public void onOpened(CameraDevice cd) {
+                    opening = false;
                     camera = cd;
                     startPreview();
                 }
                 @Override
-                public void onDisconnected(CameraDevice cd) { cd.close(); camera = null; }
+                public void onDisconnected(CameraDevice cd) {
+                    opening = false;
+                    cd.close();
+                    if (camera == cd) camera = null;
+                }
                 @Override
-                public void onError(CameraDevice cd, int error) {
-                    cd.close(); camera = null;
+                public void onError(CameraDevice cd, final int error) {
+                    opening = false;
+                    cd.close();
+                    if (camera == cd) camera = null;
                     ui.post(new Runnable() {
                         @Override
                         public void run() {
                             Toast.makeText(ScanActivity.this,
-                                    "Camera error - is another app using it?", Toast.LENGTH_LONG).show();
+                                    "Camera error (" + error + ") - is another app using it?",
+                                    Toast.LENGTH_LONG).show();
                         }
                     });
                 }
             }, camHandler);
         } catch (CameraAccessException | SecurityException e) {
+            opening = false;
             Toast.makeText(this, "Cannot open camera: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
@@ -465,7 +497,14 @@ public class ScanActivity extends Activity {
     private void startPreview() {
         try {
             SurfaceTexture st = textureView.getSurfaceTexture();
-            if (st == null || camera == null) return;
+            if (camera == null) return;
+            if (st == null) {
+                ui.postDelayed(new Runnable() {
+                    @Override
+                    public void run() { startPreview(); }
+                }, 120);
+                return;
+            }
             st.setDefaultBufferSize(previewSize.getWidth(), previewSize.getHeight());
             final Surface surface = new Surface(st);
             final CaptureRequest.Builder req =
@@ -503,8 +542,11 @@ public class ScanActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] grants) {
         if (code == REQ_CAMERA) {
+            permissionAsked = false;
             if (grants.length > 0 && grants[0] == PackageManager.PERMISSION_GRANTED) {
-                openCamera();
+                // onResume runs after this callback and will start the camera
+                // thread; try here too in case we're already resumed.
+                tryOpenCamera();
             } else {
                 Toast.makeText(this,
                         "Camera permission is needed to scan the cube", Toast.LENGTH_LONG).show();
