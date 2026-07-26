@@ -1,7 +1,7 @@
-import com.niallm.cubesolver.FaceletMap;
+import com.niallm.cubesolver.CubeSim;
+import com.niallm.cubesolver.LessonData;
 import com.niallm.cubesolver.MoveUtil;
 import com.niallm.cubesolver.SolverUtil;
-import com.niallm.cubesolver.TurnMath;
 
 import cs.min2phase.Search;
 import cs.min2phase.Tools;
@@ -16,22 +16,21 @@ import java.util.Random;
  *  1. SolverUtil.build reassembles the scan-order faces into the exact
  *     facelet string (index plumbing).
  *  2. min2phase produces a solution for it.
- *  3. Applying that solution with TurnMath (the same integer math the 3D
+ *  3. Applying that solution with CubeSim (the same integer math the 3D
  *     renderer uses) really solves the cube - i.e. the animation the user
  *     follows is guaranteed to match the solver's move semantics.
+ *
+ * Also sanity-checks the "Learn to solve" lesson content: every algorithm
+ * parses without dropping tokens, and inverse-setup demos end on a solved
+ * cube.
  */
 public class LogicTest {
 
     // scan index -> URFDLB face index (inverse of SolverUtil.FACE_TO_SCAN)
     static final int[] SCAN_TO_FACE = {2, 1, 5, 4, 0, 3};
 
-    static class SimCubie {
-        int[] pos = new int[3];
-        int[] rot = {1, 0, 0, 0, 1, 0, 0, 0, 1};
-        int[] stickers = {-1, -1, -1, -1, -1, -1}; // by local slot, value = URFDLB face idx
-    }
-
     public static void main(String[] args) {
+        testLessons();
         Search.init();
         Random rnd = new Random(20260726L);
         Tools.setRandomSource(rnd);
@@ -62,84 +61,53 @@ public class LogicTest {
             check(!moves.isEmpty() || isSolved(facelets), "empty solution for unsolved cube");
             totalMoves += moves.size();
 
-            // 3. simulate with the renderer's math
-            SimCubie[] cubies = buildCubies(facelets);
-            for (MoveUtil.Move m : moves) applyMove(cubies, m.face, m.amount);
-            String result = readFacelets(cubies);
-            for (int i = 0; i < 54; i++) {
-                check(result.charAt(i) == MoveUtil.FACE_CHARS.charAt(i / 9),
-                        "cube not solved after applying solution!\n  facelets " + facelets
-                                + "\n  solution " + solution + "\n  result " + result);
-            }
+            // 3. simulate with the renderer's math (CubeSim uses TurnMath)
+            String result = CubeSim.apply(facelets, moves);
+            check(isSolved(result),
+                    "cube not solved after applying solution!\n  facelets " + facelets
+                            + "\n  solution " + solution + "\n  result " + result);
         }
         System.out.println("OK: " + n + " random cubes scanned+solved+simulated, avg "
                 + String.format("%.1f", totalMoves / (double) n) + " moves");
+    }
+
+    static void testLessons() {
+        int algs = 0;
+        for (int li = 0; li < LessonData.LESSONS.length; li++) {
+            LessonData.Lesson l = LessonData.LESSONS[li];
+            for (int si = 0; si < l.steps.length; si++) {
+                LessonData.Step s = l.steps[si];
+                String where = "lesson " + (li + 1) + " step " + (si + 1);
+                if (s.setup != null) {
+                    checkParses(s.setup, where + " setup");
+                }
+                if (s.alg == null) continue;
+                algs++;
+                List<MoveUtil.Move> moves = checkParses(s.alg, where + " alg");
+                if (s.setup == null && s.kind != LessonData.DRILL) {
+                    // inverse setup, then the algorithm, must land on solved
+                    String state = CubeSim.apply(SolverUtil.SOLVED, MoveUtil.inverse(moves));
+                    String after = CubeSim.apply(state, moves);
+                    check(isSolved(after), where + ": demo does not end solved");
+                }
+            }
+        }
+        System.out.println("OK: lesson content valid (" + algs + " algorithms checked)");
+    }
+
+    /** Parses and verifies no token was silently dropped (catches typos). */
+    static List<MoveUtil.Move> checkParses(String alg, String where) {
+        List<MoveUtil.Move> moves = MoveUtil.parse(alg);
+        int tokens = alg.trim().split("\\s+").length;
+        check(moves.size() == tokens,
+                where + ": parsed " + moves.size() + " of " + tokens + " tokens in \"" + alg + "\"");
+        return moves;
     }
 
     static boolean isSolved(String f) {
         for (int i = 0; i < 54; i++)
             if (f.charAt(i) != MoveUtil.FACE_CHARS.charAt(i / 9)) return false;
         return true;
-    }
-
-    static SimCubie[] buildCubies(String facelets) {
-        SimCubie[] cs = new SimCubie[27];
-        for (int i = 0; i < 27; i++) {
-            cs[i] = new SimCubie();
-            cs[i].pos[0] = i % 3 - 1;
-            cs[i].pos[1] = (i / 3) % 3 - 1;
-            cs[i].pos[2] = i / 9 - 1;
-        }
-        for (int i = 0; i < 54; i++) {
-            int[] loc = FaceletMap.locate(i);
-            int ci = (loc[0] + 1) + (loc[1] + 1) * 3 + (loc[2] + 1) * 9;
-            cs[ci].stickers[loc[3]] = MoveUtil.FACE_CHARS.indexOf(facelets.charAt(i));
-        }
-        return cs;
-    }
-
-    static void applyMove(SimCubie[] cubies, int face, int amount) {
-        int axis = TurnMath.FACE_AXIS[face];
-        int[] q = TurnMath.quarterMatrix(axis, TurnMath.FACE_QSIGN[face]);
-        for (SimCubie c : cubies) {
-            if (c.pos[axis] != TurnMath.FACE_LAYER[face]) continue;
-            for (int t = 0; t < amount; t++) {
-                c.pos = TurnMath.matVec(q, c.pos);
-                c.rot = TurnMath.matMul(q, c.rot);
-            }
-        }
-    }
-
-    static String readFacelets(SimCubie[] cubies) {
-        StringBuilder sb = new StringBuilder(54);
-        for (int i = 0; i < 54; i++) {
-            int[] loc = FaceletMap.locate(i);
-            SimCubie hit = null;
-            for (SimCubie c : cubies) {
-                if (c.pos[0] == loc[0] && c.pos[1] == loc[1] && c.pos[2] == loc[2]) {
-                    hit = c;
-                    break;
-                }
-            }
-            int[] worldN = TurnMath.slotNormal(loc[3]);
-            // local normal = rot^T * world normal (rot is orthogonal)
-            int[] rt = {hit.rot[0], hit.rot[3], hit.rot[6],
-                        hit.rot[1], hit.rot[4], hit.rot[7],
-                        hit.rot[2], hit.rot[5], hit.rot[8]};
-            int[] localN = TurnMath.matVec(rt, worldN);
-            int slot = -1;
-            for (int s = 0; s < 6; s++) {
-                int[] sn = TurnMath.slotNormal(s);
-                if (sn[0] == localN[0] && sn[1] == localN[1] && sn[2] == localN[2]) {
-                    slot = s;
-                    break;
-                }
-            }
-            int cls = hit.stickers[slot];
-            check(cls >= 0, "no sticker on outward slot at facelet " + i);
-            sb.append(MoveUtil.FACE_CHARS.charAt(cls));
-        }
-        return sb.toString();
     }
 
     static void check(boolean ok, String msg) {

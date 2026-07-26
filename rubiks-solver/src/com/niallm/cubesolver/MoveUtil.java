@@ -44,6 +44,36 @@ public final class MoveUtil {
         return moves;
     }
 
+    /** Inverse of a whole sequence: reversed order, each move inverted. */
+    public static List<Move> inverse(List<Move> moves) {
+        List<Move> out = new ArrayList<Move>(moves.size());
+        for (int i = moves.size() - 1; i >= 0; i--) out.add(moves.get(i).inverse());
+        return out;
+    }
+
+    /** Expands half turns into two quarter turns (for tap-along input matching). */
+    public static List<Move> expandQuarters(List<Move> moves) {
+        List<Move> out = new ArrayList<Move>();
+        for (Move m : moves) {
+            if (m.amount == 2) {
+                out.add(new Move(m.face, 1));
+                out.add(new Move(m.face, 1));
+            } else {
+                out.add(m);
+            }
+        }
+        return out;
+    }
+
+    public static String notation(List<Move> moves) {
+        StringBuilder sb = new StringBuilder();
+        for (Move m : moves) {
+            if (sb.length() > 0) sb.append("  ");
+            sb.append(m.notation());
+        }
+        return sb.toString();
+    }
+
     private static final String[] FACE_WORD = {
             "TOP", "RIGHT", "FRONT", "BOTTOM", "LEFT", "BACK"
     };

@@ -54,6 +54,8 @@ public class CubeRenderer implements GLSurfaceView.Renderer {
 
     private volatile float azimuth = 35f, elevation = 26f;
     private volatile float camDist = 7.6f;
+    /** Animation speed multiplier (1 = normal). */
+    public volatile float speed = 1f;
 
     // animation state (guarded by lock)
     private boolean animating;
@@ -86,7 +88,7 @@ public class CubeRenderer implements GLSurfaceView.Renderer {
             animAmount = amount;
             int eff = (amount == 3) ? -1 : amount;
             animTarget = FACE_QSIGN[face] * 90f * eff;
-            animDur = (amount == 2) ? 620 : 380;
+            animDur = (long) (((amount == 2) ? 620 : 380) / Math.max(0.25f, speed));
             animStart = SystemClock.uptimeMillis();
             return true;
         }

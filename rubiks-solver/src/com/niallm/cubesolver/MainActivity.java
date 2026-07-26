@@ -72,6 +72,18 @@ public class MainActivity extends Activity {
         });
         col.addView(btnScan, buttonLp());
 
+        Button btnLearn = new Button(this);
+        btnLearn.setText("🎓  Learn to solve it yourself");
+        btnLearn.setAllCaps(false);
+        btnLearn.setTextSize(18);
+        btnLearn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, LearnActivity.class));
+            }
+        });
+        col.addView(btnLearn, buttonLp());
+
         btnDemo = new Button(this);
         btnDemo.setText("🎲  Demo: solve a random cube");
         btnDemo.setAllCaps(false);
