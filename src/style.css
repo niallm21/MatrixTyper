@@ -50,7 +50,7 @@
 body.matrix-theme {
   background-color: #000000;
   color: var(--text-color);
-  font-family: 'Consolas', 'Courier New', Courier, monospace;
+  font-family: 'Consolas', 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono', 'Courier New', Courier, monospace;
   overflow: hidden;
   height: 100vh;
   width: 100vw;
@@ -204,7 +204,7 @@ button {
   color: var(--text-color);
   border: 1px solid var(--border-color);
   padding: 6px 14px;
-  font-family: 'Lucida Console', 'Consolas', monospace;
+  font-family: 'Lucida Console', 'Consolas', 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono', monospace;
   font-size: 12px;
   letter-spacing: 2px;
   border-radius: 2px;
@@ -285,7 +285,7 @@ button.danger:hover {
   overflow-y: auto;
   outline: none;
   border: none;
-  font-family: 'Consolas', 'Courier New', Courier, monospace;
+  font-family: 'Consolas', 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono', 'Courier New', Courier, monospace;
   font-size: 18px;
   line-height: 1.6;
   color: var(--text-color);
@@ -342,7 +342,7 @@ button.danger:hover {
   margin-bottom: 0.55em;
   color: var(--glow-color);
   text-shadow: var(--glow-shadow);
-  font-family: 'Consolas', 'Courier New', Courier, monospace;
+  font-family: 'Consolas', 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono', 'Courier New', Courier, monospace;
   letter-spacing: 0;
 }
 
@@ -354,7 +354,7 @@ button.danger:hover {
   margin-bottom: 0.45em;
   color: var(--glow-color);
   text-shadow: var(--glow-shadow);
-  font-family: 'Consolas', 'Courier New', Courier, monospace;
+  font-family: 'Consolas', 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono', 'Courier New', Courier, monospace;
   letter-spacing: 0;
 }
 
@@ -421,7 +421,7 @@ button.danger:hover {
   border: none;
   outline: none;
   color: var(--text-color);
-  font-family: 'Consolas', 'Courier New', Courier, monospace;
+  font-family: 'Consolas', 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono', 'Courier New', Courier, monospace;
   font-size: 15px;
   line-height: 1.4;
   letter-spacing: 1px;
@@ -543,7 +543,7 @@ select {
   color: var(--text-color);
   border: 1px solid var(--border-color);
   padding: 8px 12px;
-  font-family: 'Share Tech Mono', monospace;
+  font-family: 'Share Tech Mono', 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono', monospace;
   font-size: 13px;
   outline: none;
   width: 100%;

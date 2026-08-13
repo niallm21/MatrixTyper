@@ -30,4 +30,9 @@ pbkdf2 = "0.12"
 sha2 = "0.10"
 hmac = "0.12"
 rand = "0.8"
-rfd = "0.14"
+# Use the GTK3 dialog backend on Linux instead of the default XDG portal
+# backend: GTK3 is always present at runtime (Tauri links it), while the
+# portal backend needs an xdg-desktop-portal service for file dialogs and
+# shells out to the `zenity` binary for message dialogs, neither of which is
+# guaranteed to be installed. Windows and macOS backends are unaffected.
+rfd = { version = "0.14", default-features = false, features = ["gtk3"] }

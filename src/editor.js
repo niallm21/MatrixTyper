@@ -916,7 +916,7 @@ async function loadLaunchFileIfAny() {
     const launchPath = await window.api.getLaunchFilePath();
     if (!launchPath) return false;
 
-    return await loadFileFromPath(launchPath, 'DOCUMENT LOADED FROM WINDOWS');
+    return await loadFileFromPath(launchPath, 'DOCUMENT LOADED FROM SYSTEM');
   } catch (error) {
     console.error('Launch file load failed:', error);
     return false;
@@ -1411,7 +1411,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     draftPrompt.style.display = 'flex';
     draftPrompt.style.flexDirection = 'column';
     draftPrompt.style.gap = '10px';
-    draftPrompt.style.fontFamily = "'Share Tech Mono', monospace";
+    draftPrompt.style.fontFamily = "'Share Tech Mono', 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono', monospace";
     draftPrompt.style.color = 'var(--text-color)';
     draftPrompt.innerHTML = `
       <div style="font-size: 14px; text-align: center;">An unsaved draft was recovered - Restore or Discard?</div>

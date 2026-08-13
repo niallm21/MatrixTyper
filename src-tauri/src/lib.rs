@@ -27,6 +27,11 @@ pub struct OpenResponse {
     cancelled: Option<bool>,
 }
 
+// Every command that opens an rfd dialog must stay `async`: Tauri runs async
+// commands on background threads, and on Linux rfd's GTK3 backend blocks the
+// calling thread while the dialog itself is dispatched to the GTK main loop.
+// Making one of these commands synchronous would run it on the main thread
+// and deadlock the app on Linux.
 #[tauri::command]
 async fn save_file(
     content: String,

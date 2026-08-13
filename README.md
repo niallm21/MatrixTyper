@@ -16,14 +16,39 @@ MatrixTyper keeps the idle writing surface deliberately minimal: black screen, p
 - Matrix rain easter egg
 - Plain-text paste sanitization so external site styling cannot leak into the editor
 
+## Supported platforms
+
+- Windows 10/11
+- Linux (X11 and Wayland, via WebKitGTK)
+
 ## Development
+
+### Prerequisites
+
+All platforms need [Node.js](https://nodejs.org) and a [Rust toolchain](https://rustup.rs).
+
+**Windows** additionally needs the Microsoft C++ Build Tools and the WebView2 runtime (preinstalled on Windows 11).
+
+**Linux** additionally needs the system WebKitGTK/GTK development packages:
+
+```sh
+# Debian / Ubuntu
+sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev build-essential curl wget file libssl-dev librsvg2-dev
+
+# Fedora
+sudo dnf install webkit2gtk4.1-devel gtk3-devel openssl-devel curl wget file librsvg2-devel
+sudo dnf group install "c-development"
+
+# Arch
+sudo pacman -S webkit2gtk-4.1 gtk3 base-devel curl wget file openssl librsvg
+```
+
+### Run and check
 
 ```sh
 npm install
 npm run dev
 ```
-
-## Checks
 
 ```sh
 npm test
@@ -35,4 +60,11 @@ npm test
 npm run build
 ```
 
-The current tested standalone build is `MatrixTyper-Standalone-V16.exe`, kept locally as a build artifact rather than committed to source control.
+Installers/bundles are written to `src-tauri/target/release/bundle/`:
+
+- **Windows:** MSI and NSIS installers
+- **Linux:** `.deb`, `.rpm`, and a portable `.AppImage` (the AppImage is the Linux equivalent of the standalone `.exe` — make it executable with `chmod +x` and run it directly)
+
+End users on Linux only need the regular runtime libraries (`webkit2gtk-4.1`, `gtk3`), which the `.deb`/`.rpm` packages declare as dependencies and virtually every desktop distribution already ships.
+
+The current tested Windows standalone build is `MatrixTyper-Standalone-V16.exe`, kept locally as a build artifact rather than committed to source control.
