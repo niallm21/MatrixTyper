@@ -27,6 +27,34 @@ pub struct OpenResponse {
     cancelled: Option<bool>,
 }
 
+/// Extensions saved and loaded as plain text; everything else is treated as
+/// an encrypted `.mtx` document.
+fn is_plain_text_path(path: &str) -> bool {
+    let lower = path.to_lowercase();
+    lower.ends_with(".txt") || lower.ends_with(".md") || lower.ends_with(".markdown")
+}
+
+fn build_open_dialog() -> FileDialog {
+    FileDialog::new()
+        .set_title("Open MatrixTyper Document")
+        .add_filter("Supported Files", &["mtx", "txt", "md", "markdown"])
+        .add_filter("MatrixTyper Files", &["mtx"])
+        .add_filter("Text Files", &["txt"])
+        .add_filter("Markdown Files", &["md", "markdown"])
+        .add_filter("All Files", &["*"])
+}
+
+fn build_save_dialog() -> FileDialog {
+    FileDialog::new()
+        .set_title("Save MatrixTyper Document")
+        .set_file_name("document.mtx")
+        .add_filter("Supported Files", &["mtx", "txt", "md", "markdown"])
+        .add_filter("MatrixTyper Files", &["mtx"])
+        .add_filter("Text Files", &["txt"])
+        .add_filter("Markdown Files", &["md", "markdown"])
+        .add_filter("All Files", &["*"])
+}
+
 // Every command that opens an rfd dialog must stay `async`: Tauri runs async
 // commands on background threads, and on Linux rfd's GTK3 backend blocks the
 // calling thread while the dialog itself is dispatched to the GTK main loop.
@@ -41,14 +69,7 @@ async fn save_file(
     let mut target_path = file_path;
 
     if target_path.is_none() {
-        let selected_path = FileDialog::new()
-            .set_title("Save MatrixTyper Document")
-            .set_file_name("document.mtx")
-            .add_filter("Supported Files", &["mtx", "txt"])
-            .add_filter("MatrixTyper Files", &["mtx"])
-            .add_filter("Text Files", &["txt"])
-            .add_filter("All Files", &["*"])
-            .save_file();
+        let selected_path = build_save_dialog().save_file();
 
         match selected_path {
             Some(path) => {
@@ -72,9 +93,7 @@ async fn save_file(
 
     let pass = password.unwrap_or_else(|| "".to_string());
 
-    let is_txt = path.to_lowercase().ends_with(".txt");
-
-    let out_data = if is_txt {
+    let out_data = if is_plain_text_path(&path) {
         content.into_bytes()
     } else {
         match encryptor::encrypt(&content, &pass) {
@@ -108,13 +127,7 @@ async fn save_file(
 
 #[tauri::command]
 async fn open_file_dialog() -> Result<Option<String>, String> {
-    let selected_path = FileDialog::new()
-        .set_title("Open MatrixTyper Document")
-        .add_filter("Supported Files", &["mtx", "txt"])
-        .add_filter("MatrixTyper Files", &["mtx"])
-        .add_filter("Text Files", &["txt"])
-        .add_filter("All Files", &["*"])
-        .pick_file();
+    let selected_path = build_open_dialog().pick_file();
 
     match selected_path {
         Some(path) => Ok(Some(path.to_string_lossy().to_string())),
@@ -124,14 +137,7 @@ async fn open_file_dialog() -> Result<Option<String>, String> {
 
 #[tauri::command]
 async fn save_file_dialog() -> Result<Option<String>, String> {
-    let selected_path = FileDialog::new()
-        .set_title("Save MatrixTyper Document")
-        .set_file_name("document.mtx")
-        .add_filter("Supported Files", &["mtx", "txt"])
-        .add_filter("MatrixTyper Files", &["mtx"])
-        .add_filter("Text Files", &["txt"])
-        .add_filter("All Files", &["*"])
-        .save_file();
+    let selected_path = build_save_dialog().save_file();
 
     match selected_path {
         Some(path) => Ok(Some(path.to_string_lossy().to_string())),
@@ -139,10 +145,44 @@ async fn save_file_dialog() -> Result<Option<String>, String> {
     }
 }
 
+fn percent_decode(input: &str) -> String {
+    let bytes = input.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 3 <= bytes.len() {
+            if let Some(byte) = std::str::from_utf8(&bytes[i + 1..i + 3])
+                .ok()
+                .and_then(|hex| u8::from_str_radix(hex, 16).ok())
+            {
+                out.push(byte);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// Desktop launchers on Linux may pass `file://` URIs (percent-encoded)
+/// instead of plain paths when the app is opened through a file association.
+fn launch_arg_to_path(arg: &std::ffi::OsStr) -> PathBuf {
+    let text = arg.to_string_lossy();
+    if let Some(rest) = text.strip_prefix("file://") {
+        // `file:///path` has an empty authority; `file://host/path` names one.
+        // Either way the filesystem path starts at the first `/` of `rest`.
+        let path_start = rest.find('/').unwrap_or(0);
+        return PathBuf::from(percent_decode(&rest[path_start..]));
+    }
+    PathBuf::from(arg)
+}
+
 #[tauri::command]
 fn get_launch_file_path() -> Option<String> {
     env::args_os().skip(1).find_map(|arg| {
-        let path = PathBuf::from(arg);
+        let path = launch_arg_to_path(&arg);
         if path.is_file() {
             Some(path.to_string_lossy().to_string())
         } else {
@@ -229,7 +269,7 @@ async fn read_and_decrypt_file(
     let pass = password.unwrap_or_else(|| "".to_string());
     match fs::read(&path) {
         Ok(bytes) => {
-            if path.to_lowercase().ends_with(".txt") {
+            if is_plain_text_path(&path) {
                 return Ok(OpenResponse {
                     success: true,
                     content: Some(decode_text_file(bytes)),

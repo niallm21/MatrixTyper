@@ -819,7 +819,9 @@ function showStatusMessage(msg, duration = 3000) {
 }
 
 function isPlainTextPath(filePath) {
-  return Boolean(filePath && filePath.toLowerCase().endsWith('.txt'));
+  if (!filePath) return false;
+  const lower = filePath.toLowerCase();
+  return lower.endsWith('.txt') || lower.endsWith('.md') || lower.endsWith('.markdown');
 }
 
 function needsEncryptionPassword(filePath) {

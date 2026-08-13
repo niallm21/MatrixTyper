@@ -25,6 +25,26 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "fileAssociations": [
+      {
+        "ext": ["mtx"],
+        "name": "MatrixTyper Document",
+        "description": "Encrypted MatrixTyper document",
+        "mimeType": "application/x-matrixtyper"
+      },
+      {
+        "ext": ["txt"],
+        "name": "Plain Text",
+        "description": "Plain text document",
+        "mimeType": "text/plain"
+      },
+      {
+        "ext": ["md", "markdown"],
+        "name": "Markdown",
+        "description": "Markdown document",
+        "mimeType": "text/markdown"
+      }
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -32,6 +52,14 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "linux": {
+      "deb": {
+        "desktopTemplate": "linux/matrixtyper.desktop"
+      },
+      "rpm": {
+        "desktopTemplate": "linux/matrixtyper.desktop"
+      }
+    },
     "android": {
       "debugApplicationIdSuffix": ".debug"
     }

@@ -8,7 +8,7 @@ MatrixTyper keeps the idle writing surface deliberately minimal: black screen, p
 
 - Minimal fullscreen writing surface
 - Matrix phosphor themes and adjustable glow
-- Plain text and encrypted `.mtx` saves
+- Plain text (`.txt`), Markdown (`.md`) and encrypted `.mtx` saves
 - Draft recovery and optional autosave
 - Keyboard-native headings with `# `, `## `, `Ctrl+1`, `Ctrl+2`, and `Ctrl+0`
 - Matrix divider with `--- `
@@ -66,5 +66,15 @@ Installers/bundles are written to `src-tauri/target/release/bundle/`:
 - **Linux:** `.deb`, `.rpm`, and a portable `.AppImage` (the AppImage is the Linux equivalent of the standalone `.exe` — make it executable with `chmod +x` and run it directly)
 
 End users on Linux only need the regular runtime libraries (`webkit2gtk-4.1`, `gtk3`), which the `.deb`/`.rpm` packages declare as dependencies and virtually every desktop distribution already ships.
+
+### Setting MatrixTyper as the default text/Markdown app on Linux
+
+The packaged `.desktop` entry declares `text/plain` and `text/markdown`, so after installing the `.deb`/`.rpm` you can make MatrixTyper the default handler with:
+
+```sh
+xdg-mime default MatrixTyper.desktop text/plain text/markdown
+```
+
+(or pick MatrixTyper under "Open With → Set as default" in your file manager).
 
 The current tested Windows standalone build is `MatrixTyper-Standalone-V16.exe`, kept locally as a build artifact rather than committed to source control.
