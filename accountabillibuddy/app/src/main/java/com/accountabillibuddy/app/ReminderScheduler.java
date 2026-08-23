@@ -23,14 +23,34 @@ public class ReminderScheduler {
         }
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         am.setInexactRepeating(AlarmManager.RTC_WAKEUP, c.getTimeInMillis(),
-                AlarmManager.INTERVAL_DAY, pending(ctx));
+                AlarmManager.INTERVAL_DAY, pending(ctx, 1001, false));
+
+        /* second-chance evening nudge at 20:30 — the receiver skips it (and the
+           morning one) whenever today's page is already stamped */
+        if (hour < 20) {
+            Calendar e = Calendar.getInstance();
+            e.set(Calendar.HOUR_OF_DAY, 20);
+            e.set(Calendar.MINUTE, 30);
+            e.set(Calendar.SECOND, 0);
+            if (e.getTimeInMillis() <= System.currentTimeMillis()) {
+                e.add(Calendar.DAY_OF_YEAR, 1);
+            }
+            am.setInexactRepeating(AlarmManager.RTC_WAKEUP, e.getTimeInMillis(),
+                    AlarmManager.INTERVAL_DAY, pending(ctx, 1002, true));
+        }
+    }
+
+    public static void markDoneToday(Context ctx, String ymd) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString("done_ymd", ymd).apply();
     }
 
     public static void cancel(Context ctx) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().remove("rem_hour").remove("rem_min").apply();
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-        am.cancel(pending(ctx));
+        am.cancel(pending(ctx, 1001, false));
+        am.cancel(pending(ctx, 1002, true));
     }
 
     public static void restore(Context ctx) {
@@ -39,9 +59,10 @@ public class ReminderScheduler {
         if (h >= 0 && m >= 0) schedule(ctx, h, m);
     }
 
-    private static PendingIntent pending(Context ctx) {
+    private static PendingIntent pending(Context ctx, int code, boolean evening) {
         Intent i = new Intent(ctx, ReminderReceiver.class);
-        return PendingIntent.getBroadcast(ctx, 1001, i,
+        i.putExtra("evening", evening);
+        return PendingIntent.getBroadcast(ctx, code, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 }

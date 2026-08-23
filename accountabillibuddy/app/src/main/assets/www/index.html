@@ -43,6 +43,10 @@
           <span>In your words</span>
           <input id="ob-goal" type="text" maxlength="60" placeholder="e.g. 20 minutes of running" autocomplete="off">
         </label>
+        <label class="field">
+          <span>…and the smallest version that still counts 🌱</span>
+          <input id="ob-small" type="text" maxlength="60" placeholder="e.g. 5 minutes — for the hard days" autocomplete="off">
+        </label>
         <button class="btn primary" data-next>next</button>
       </div>
 
@@ -80,8 +84,13 @@
         <div class="goal-line" id="goal-line">—</div>
         <div class="title-line script" id="title-line"></div>
       </div>
-      <div class="streak-badge" id="streak-badge" title="pair streak">
-        <span class="flame" id="flame">🔥</span><span id="streak-num">0</span>
+      <div class="badges">
+        <div class="streak-badge" id="streak-badge" title="your flame — kept promises in a row">
+          <span class="flame" id="flame">🔥</span><span id="streak-num">0</span>
+        </div>
+        <div class="star-badge" id="star-badge" title="days you both showed up — never lost">
+          <span>★</span><span id="star-num">0</span>
+        </div>
       </div>
     </header>
 
@@ -116,6 +125,9 @@
         <button class="btn stamp-btn" id="btn-checkin">
           <span class="stamp-btn-face">✓&nbsp; I showed up</span>
         </button>
+        <button class="btn small-stamp-btn" id="btn-checkin-small" hidden>
+          🌱 small version: <span id="small-label"></span>
+        </button>
         <p class="hint small" id="checkin-hint">target: <span id="target-time">7:30</span></p>
       </div>
 
@@ -137,6 +149,12 @@
         <span class="race-tally" id="race-tally"></span>
       </div>
       <div id="quest-list"></div>
+    </div>
+
+    <div class="why-card page-card" id="adjust-card" hidden>
+      <span class="script why-lead" id="adjust-lead"></span>
+      <button class="btn primary" id="adjust-do"></button>
+      <button class="btn" id="adjust-skip">keep things as they are</button>
     </div>
 
     <div class="why-card page-card" id="why-card" hidden>
@@ -170,7 +188,27 @@
       <div class="washi washi-rose"></div>
       <label class="field"><span>Name</span><input id="set-name" type="text" maxlength="20"></label>
       <label class="field"><span>Goal</span><input id="set-goal" type="text" maxlength="60"></label>
+      <label class="field"><span>Smallest version that still counts 🌱</span>
+        <input id="set-small" type="text" maxlength="60" placeholder="e.g. 5 minutes"></label>
+      <label class="field"><span>Active days</span></label>
+      <div class="chips sched" id="set-schedule">
+        <button class="chip sched-chip" data-dow="1">M</button>
+        <button class="chip sched-chip" data-dow="2">T</button>
+        <button class="chip sched-chip" data-dow="3">W</button>
+        <button class="chip sched-chip" data-dow="4">T</button>
+        <button class="chip sched-chip" data-dow="5">F</button>
+        <button class="chip sched-chip" data-dow="6">S</button>
+        <button class="chip sched-chip" data-dow="0">S</button>
+      </div>
       <label class="field"><span>Check-in time</span><input id="set-time" type="time"></label>
+      <label class="field"><span>My day ends at</span>
+        <select id="set-dayend">
+          <option value="0">midnight</option>
+          <option value="1">1 am</option>
+          <option value="2">2 am</option>
+          <option value="3">3 am</option>
+          <option value="4">4 am</option>
+        </select></label>
       <label class="field"><span>Why this goal matters (shown when your page is still open at night)</span>
         <input id="set-why" type="text" maxlength="140" placeholder="your reason, in your words"></label>
       <label class="toggle-row"><span>Morning reminder</span><input id="set-reminder" type="checkbox" checked></label>

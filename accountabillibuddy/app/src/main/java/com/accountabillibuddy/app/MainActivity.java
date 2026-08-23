@@ -81,6 +81,11 @@ public class MainActivity extends Activity {
         public void clearReminder() {
             ReminderScheduler.cancel(MainActivity.this);
         }
+
+        @JavascriptInterface
+        public void markDoneToday(String ymd) {
+            ReminderScheduler.markDoneToday(MainActivity.this, ymd);
+        }
     }
 
     @Override

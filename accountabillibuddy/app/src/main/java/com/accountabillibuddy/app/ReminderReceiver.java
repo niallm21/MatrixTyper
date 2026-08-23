@@ -30,8 +30,27 @@ public class ReminderReceiver extends BroadcastReceiver {
             "Meet your buddy on today's page.",
     };
 
+    private static final String[] EVENING_TITLES = {
+            "today's page is still open 🕯️",
+            "one stamp before the day turns 🔥",
+    };
+    private static final String[] EVENING_BODIES = {
+            "There's still time — the small version counts too.",
+            "Ten quiet seconds and today is kept.",
+    };
+
     @Override
     public void onReceive(Context ctx, Intent intent) {
+        /* never nag about a day that's already stamped */
+        String done = ctx.getSharedPreferences("abb_prefs", Context.MODE_PRIVATE)
+                .getString("done_ymd", "");
+        Calendar now = Calendar.getInstance();
+        String today = String.format(java.util.Locale.US, "%04d-%02d-%02d",
+                now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1,
+                now.get(Calendar.DAY_OF_MONTH));
+        if (today.equals(done)) return;
+
+        boolean evening = intent.getBooleanExtra("evening", false);
         NotificationManager nm =
                 (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
@@ -51,10 +70,14 @@ public class ReminderReceiver extends BroadcastReceiver {
                 ? new Notification.Builder(ctx, CHANNEL)
                 : new Notification.Builder(ctx);
         b.setSmallIcon(android.R.drawable.ic_popup_reminder)
-                .setContentTitle(TITLES[day % TITLES.length])
-                .setContentText(BODIES[day % BODIES.length])
+                .setContentTitle(evening
+                        ? EVENING_TITLES[day % EVENING_TITLES.length]
+                        : TITLES[day % TITLES.length])
+                .setContentText(evening
+                        ? EVENING_BODIES[day % EVENING_BODIES.length]
+                        : BODIES[day % BODIES.length])
                 .setContentIntent(pi)
                 .setAutoCancel(true);
-        nm.notify(2001, b.build());
+        nm.notify(evening ? 2002 : 2001, b.build());
     }
 }
