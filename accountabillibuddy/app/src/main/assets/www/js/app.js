@@ -8,7 +8,7 @@
 
 const STORE_KEY = 'abb.state.v1';
 const LOG_KEY = 'abb.log.v1';
-const APP_VERSION = '0.7.0';
+const APP_VERSION = '0.8.0';
 const MILESTONES = [3, 7, 14, 30, 60, 100];
 const $ = (sel) => document.querySelector(sel);
 
@@ -705,6 +705,11 @@ function renderHome(animateBuddy = false) {
     layer.appendChild(el);
   });
 
+  /* each day's polaroids sit a little differently — pages feel hand-placed */
+  const tilt = hashStr(key + 'tilt');
+  $('#today-page').style.setProperty('--tiltA', (-3.4 + (tilt % 5) * 0.7).toFixed(1) + 'deg');
+  $('#today-page').style.setProperty('--tiltB', (1.2 + ((tilt >> 3) % 5) * 0.6).toFixed(1) + 'deg');
+
   /* daily washi tape — palette grows with your best-ever streak */
   const washiColors = ['#D9A0A8', '#A8BFA0', '#92A8C4'];
   if (st.maxPair >= 7) washiColors.push('#C97B5D', '#E8A83C');
@@ -1127,16 +1132,16 @@ $('#celebrate-close').addEventListener('click', () => {
   setTimeout(maybeCelebrate, 350);           // queued milestones each get their turn
 });
 function confetti() {
-  const colors = ['#D9A0A8', '#A8BFA0', '#92A8C4', '#E8A83C', '#C15F3C'];
-  for (let i = 0; i < 36; i++) {
+  const colors = ['#DBA6AD', '#A9BFA1', '#93A9C5', '#E8A83C', '#C15F3C', '#B9A8D0'];
+  for (let i = 0; i < 42; i++) {
     const c = document.createElement('div');
-    c.className = 'confetti';
+    c.className = 'confetti' + (i % 3 === 0 ? ' round' : '');
     c.style.left = Math.random() * 100 + 'vw';
     c.style.background = colors[i % colors.length];
-    c.style.animationDuration = 2.2 + Math.random() * 1.6 + 's';
-    c.style.animationDelay = Math.random() * 0.5 + 's';
+    c.style.animationDuration = 2.2 + Math.random() * 1.8 + 's';
+    c.style.animationDelay = Math.random() * 0.6 + 's';
     document.body.appendChild(c);
-    setTimeout(() => c.remove(), 4500);
+    setTimeout(() => c.remove(), 5000);
   }
 }
 
