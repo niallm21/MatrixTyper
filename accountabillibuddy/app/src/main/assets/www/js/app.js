@@ -8,7 +8,7 @@
 
 const STORE_KEY = 'abb.state.v1';
 const LOG_KEY = 'abb.log.v1';
-const APP_VERSION = '0.8.0';
+const APP_VERSION = '0.9.0';
 const MILESTONES = [3, 7, 14, 30, 60, 100];
 const $ = (sel) => document.querySelector(sel);
 
@@ -600,7 +600,10 @@ function flameTier(pair) {
 function renderHome(animateBuddy = false) {
   const key = todayKey(), day = S.days[key] || {}, st = computeStreaks();
 
-  $('#today-date').textContent = niceDate(nowEff());
+  $('#today-day').textContent =
+    nowEff().toLocaleDateString(undefined, { weekday: 'long' }).toLowerCase();
+  $('#today-date').textContent =
+    nowEff().toLocaleDateString(undefined, { month: 'long', day: 'numeric' }).toLowerCase();
   $('#goal-line').textContent = `${S.name} · ${S.goal}`;
   $('#title-line').textContent = titleFor(st.totalStamps);
   $('#streak-num').textContent = st.flame;
